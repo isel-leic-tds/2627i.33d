@@ -15,10 +15,10 @@ class MongoViewModel(
     val driver: MongoDriver = MongoDriver("galo"),
     gs: GameStorage = MongoStorage(baseNameStorage, driver, GameSerializer)
 ): ViewModel(gs) {
-    override fun exit() { driver.close() }
+    override fun exit() { super.exit(); driver.close() }
 }
 
-enum class EditNameFor(val text: String) { START("Start"), JOIN("Join") }
+enum class EditNameFor(val text: String) { START("start"), JOIN("join") }
 
 open class ViewModel(gs: GameStorage) {
     var clash by mutableStateOf(Clash(gs))
@@ -29,15 +29,24 @@ open class ViewModel(gs: GameStorage) {
 
     fun start() { editName = EditNameFor.START }
     fun join() { editName = EditNameFor.JOIN }
+    fun cancelEdit() { editName = null }
     fun action(name: Name) {
-        clash = when( editName ){
-            EditNameFor.START -> clash.start(name)
-            EditNameFor.JOIN -> clash.join(name)
-            null -> error("Invalid state for edit")
+        try {
+            clash = when (editName as EditNameFor) {
+                EditNameFor.START -> clash.start(name)
+                EditNameFor.JOIN -> clash.join(name)
+            }
+            editName = null
+        } catch (e: IllegalStateException) {
+            errorMessage = e.message
         }
     }
 
+    var errorMessage by mutableStateOf<String?>(null)
+    private set
+    fun hideMessage() { errorMessage = null }
 
+/*
     fun new() {
         if (!showScore) game = game.new()
     }
@@ -47,6 +56,7 @@ open class ViewModel(gs: GameStorage) {
             if (game.state !is Run) showScore = true
         }
     }
+*/
 
     var showScore by mutableStateOf(false)
     private set
@@ -54,5 +64,5 @@ open class ViewModel(gs: GameStorage) {
     fun showScore() { showScore = true }
     fun hideScore() { showScore = false }
 
-    open fun exit() { }
+    open fun exit() { clash.deleteIfOwner() }
 }

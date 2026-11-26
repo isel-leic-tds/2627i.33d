@@ -23,19 +23,20 @@ fun Clash.start(name: Name) =
         deleteIfOwner()
     }
 
-fun Clash.join(name: Name): ClashRun {
-    val game = gs.read(name) ?: error("No game with name $name")
-    deleteIfOwner()
-    return ClashRun(gs, name, Player.O, game)
-}
+fun Clash.join(name: Name) =
+    ClashRun(
+        gs, name, Player.O,
+        game = gs.read(name) ?: error("No game with name $name")
+    ).also { deleteIfOwner() }
 
 fun Clash.run( oper: ClashRun.()-> Game ): ClashRun {
     check(this is ClashRun) { "Clash not started "}
     return ClashRun(gs, name, side, oper())
 }
 
-fun Clash.refresh() = run {
-    gs.read(name) ?: error("No game with name $name")
+fun Clash.refresh() = run { gs.read(name)?.also {
+        check(it != game) { "No changes" }
+    } ?: error("No game with name $name")
 }
 
 fun Clash.play(pos: Position) = run {

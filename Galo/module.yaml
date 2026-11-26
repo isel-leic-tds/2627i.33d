@@ -8,6 +8,8 @@ settings:
       - -Xcollection-literals
       - -Xreturn-value-checker=full
       - -Xname-based-destructuring=complete
+  jvm: 
+    mainClass: gui.MainKt
 
 dependencies: 
   - $compose.material3

@@ -22,20 +22,27 @@ fun FrameWindowScope.App(onExit: () -> Unit) {
     MenuBar {
         Menu("Game") {
             Item("Start game", onClick = vm::start)
-            Item("Join game", onClick = )
+            Item("Join game", onClick = vm::join)
+/*
             Item("Refresh", onClick = )
             Item("New board", onClick = vm::new)
+*/
             Item("Score", onClick = vm::showScore)
-            Item("Exit", onClick = onExit)
+            Item("Exit", onClick = { vm.exit(); onExit() })
         }
     }
     MaterialTheme {
+/*
         Column {
             Board(vm.game.board, onClick = vm::play)
             StatusBar(vm.game.state)
         }
         if (vm.showScore)
             ScoreInfo(score = vm.game.score, onClose = vm::hideScore)
-        vm.editName?.let{ EditNameDialog(it, onCancel = vm::cancelEdit, onAction = vm::action) }
+*/
+        vm.editName?.let{
+            EditNameDialog(it, onCancel = vm::cancelEdit, onAction = vm::action)
+        }
+        vm.errorMessage?.let{ ErrorMessage(it, onOk = vm::hideMessage)}
     }
 }
