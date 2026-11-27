@@ -24,39 +24,38 @@ open class ViewModel(gs: GameStorage) {
     var clash by mutableStateOf(Clash(gs))
     private set
 
+    val game get() = (clash as ClashRun).game
+    val isRun get() = clash is ClashRun
+    val canNew get() = clash.canNew
+    val sidePlayer get() = (clash as ClashRun).side
+
     var editName by mutableStateOf<EditNameFor?>(null)
     private set
 
     fun start() { editName = EditNameFor.START }
     fun join() { editName = EditNameFor.JOIN }
     fun cancelEdit() { editName = null }
-    fun action(name: Name) {
-        try {
-            clash = when (editName as EditNameFor) {
-                EditNameFor.START -> clash.start(name)
-                EditNameFor.JOIN -> clash.join(name)
-            }
-            editName = null
-        } catch (e: IllegalStateException) {
-            errorMessage = e.message
-        }
+    fun action(name: Name) = exec {
+        when (editName as EditNameFor) {
+            EditNameFor.START -> start(name)
+            EditNameFor.JOIN -> join(name)
+        }.also { editName = null }
+    }
+
+    private fun exec(fx: Clash.() -> Clash) {
+        try { clash = clash.fx() }
+        catch (ex: IllegalStateException) { errorMessage= ex.message }
     }
 
     var errorMessage by mutableStateOf<String?>(null)
     private set
     fun hideMessage() { errorMessage = null }
 
-/*
-    fun new() {
-        if (!showScore) game = game.new()
+    fun new() = exec {
+        if (!showScore) newBoard() else clash
     }
-    fun play(pos: Position) {
-        if (game.state is Run) {
-            game = game.play(pos)
-            if (game.state !is Run) showScore = true
-        }
-    }
-*/
+    fun play(pos: Position) = exec { play(pos) }
+    fun refresh() = exec { refresh() }
 
     var showScore by mutableStateOf(false)
     private set

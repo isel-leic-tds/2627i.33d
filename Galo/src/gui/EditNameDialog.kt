@@ -24,7 +24,10 @@ fun EditNameDialog(editNameFor: EditNameFor, onCancel: () -> Unit, onAction: (Na
             TextButton(onClick = onCancel) { Text("cancel") }
         },
         confirmButton = {
-            TextButton(onClick = { onAction(Name(name)) }) { Text(editNameFor.text) }
+            TextButton(
+                onClick = { onAction(Name(name)) },
+                enabled = Name.isValid(name)
+            ) { Text(editNameFor.text) }
         }
     )
 }
